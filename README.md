@@ -51,6 +51,13 @@ no vendor app; bridges into Home Assistant over MQTT discovery.
 
 把 `service_gap` 調小或縮短 `poll_interval` 會讓模組更容易掉線。
 
+其他實測行為：
+
+- 閒置一段時間後的第一個請求常直接 timeout，agent 會自動重試一次（間隔 3 秒）
+- **機器關機時，模式與風量的寫入會被忽略**（模組仍回 ack）。本專案寫入後一定讀回，
+  驗證沒過就不會發布新狀態，並在 60 秒後重新對帳
+- 寫入與讀取都可能遇到 `No route to host` 數秒，屬模組 Wi-Fi 層問題，重試即可
+
 ## 安裝
 
 需求：Python 3.11+（只用標準庫）、一個 MQTT broker（Home Assistant 的 Mosquitto 即可）。

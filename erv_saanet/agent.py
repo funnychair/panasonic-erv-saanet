@@ -159,12 +159,23 @@ class Agent:
     # -- device IO ----------------------------------------------------
     def read_field(self, state: UnitState, field: str) -> bool:
         service = {"power": SERVICE_POWER, "mode": SERVICE_MODE, "fan": SERVICE_FAN}[field]
-        value, status, raw = self.clients[state.unit.key].read(service)
-        LOG.debug("%s %s -> %s (%s) raw=%s", state.unit.key, field, value, status, raw)
-        if status != "ok":
-            return False
-        setattr(state, field, value)
-        return True
+        client = self.clients[state.unit.key]
+        for attempt in range(2):
+            try:
+                value, status, raw = client.read(service)
+            except (OSError, SaanetError) as err:
+                LOG.debug("%s %s read error (try %d): %s", state.unit.key, field, attempt + 1, err)
+                if attempt:
+                    return False
+                time.sleep(3)
+                continue
+            LOG.debug("%s %s -> %s (%s) raw=%s", state.unit.key, field, value, status, raw)
+            if status == "ok":
+                setattr(state, field, value)
+                return True
+            if attempt == 0:
+                time.sleep(3)
+        return False
 
     def poll(self, state: UnitState) -> None:
         ok = 0
@@ -211,10 +222,12 @@ class Agent:
         try:
             if self.read_field(state, field):
                 self.publish_state(state)
+            else:
+                state.next_poll = time.time() + 60
         except (OSError, SaanetError) as err:
+            # 不發布未驗證的值；一分鐘後重新讀取對帳
             LOG.warning("%s verify %s failed: %s", state.unit.key, field, err)
-            setattr(state, field, value)
-            self.publish_state(state)
+            state.next_poll = time.time() + 60
 
     # -- main loop ----------------------------------------------------
     def run(self) -> int:
