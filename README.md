@@ -63,7 +63,7 @@ no vendor app; bridges into Home Assistant over MQTT discovery.
 需求：Python 3.11+（只用標準庫）、一個 MQTT broker（Home Assistant 的 Mosquitto 即可）。
 
 ```bash
-git clone https://github.com/OWNER/panasonic-erv-saanet.git
+git clone https://github.com/funnychair/panasonic-erv-saanet.git
 cd panasonic-erv-saanet
 cp config.example.toml ~/.config/erv-local/config.toml
 chmod 600 ~/.config/erv-local/config.toml

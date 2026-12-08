@@ -1,6 +1,6 @@
 [Unit]
 Description=Panasonic ERV SAANET bridge (MQTT → Home Assistant)
-Documentation=https://github.com/OWNER/panasonic-erv-saanet
+Documentation=https://github.com/funnychair/panasonic-erv-saanet
 After=network-online.target
 Wants=network-online.target
 
