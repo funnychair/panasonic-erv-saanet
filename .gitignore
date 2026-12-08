@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 含憑證與內網位址，永不進版控
+config.toml
+.env
+*.local.toml
+
+*.log
+.DS_Store

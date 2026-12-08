@@ -1,0 +1,26 @@
+# 複製到 ~/.config/erv-local/config.toml 並填入實際值。
+# 這個檔案含 MQTT 密碼，請勿 commit（本 repo 的 .gitignore 已排除 config.toml）。
+
+[mqtt]
+host = "homeassistant.local"   # Mosquitto broker
+port = 1883
+username = "mqtt-user"
+password = "change-me"
+base_topic = "erv"
+
+[agent]
+poll_interval = 900          # 全部讀取成功後的下一輪間隔（秒）
+retry_interval = 300         # 有欄位讀失敗時的補讀間隔
+offline_after = 1800         # 多久沒讀到就標 offline
+request_timeout = 15.0
+service_gap = 15.0           # 每個 register 之間的間隔，模組很脆請勿調小
+
+[[units]]
+key = "living"
+name = "客廳全熱"
+host = "erv-living.local"
+
+[[units]]
+key = "bedroom"
+name = "主臥全熱"
+host = "erv-bedroom.local"
