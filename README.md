@@ -119,6 +119,28 @@ erv/<unit>/set/mode     全熱換氣|普通換氣
 erv/<unit>/set/fan      弱|強
 ```
 
+## 逆向模組埠（想用 ESP32 取代原廠模組時）
+
+原廠模組與主板之間的那條線沒有公開文件。做法是**旁聽**，不是猜：
+
+1. 先量電壓：VCC、GND、兩條資料線的 idle 準位（12V 不能直接進 ESP32）
+2. 邏輯分析儀接 GND ＋ 兩條資料線（原廠模組照常插著運作，只是多掛探針）
+3. 分別錄三段：面板按電源、切風量、切換氣模式
+4. 解碼：
+
+```bash
+python3 tools/sniff_decode.py capture.csv            # 自動判斷 baud
+python3 tools/sniff_decode.py capture.csv --baud 9600
+```
+
+輸出會列出每個 frame 的十六進位、frame 間隔，以及 XOR／sum 檢查碼候選，
+方便比對 `A5 A5 5A 5A`（FY-25ZDP1C 已知的開頭）與確認 checksum 規則。
+
+`tools/sniff_decode.py` 支援 PulseView/sigrok 匯出的 CSV（時間欄＋1～2 個數位通道），
+測試見 `tests/test_sniff_decode.py`（用合成波形驗證 9600 8N1 解碼正確）。
+
+這個 repo 只涵蓋 SAANET 這一層；模組埠的私有協定要靠上面的 capture 自己解。
+
 ## 測試
 
 ```bash
