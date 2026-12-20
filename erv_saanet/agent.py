@@ -127,6 +127,7 @@ class Agent:
             for state in self.units
         }
         self.running = True
+        self.started_at = time.time()
 
     # -- MQTT helpers -------------------------------------------------
     def publish_discovery(self) -> None:
@@ -153,7 +154,7 @@ class Agent:
             self.mqtt.publish(topic["mode"], MODE_VALUES.get(state.mode, str(state.mode)), retain=True)
         if state.fan is not None:
             self.mqtt.publish(topic["fan"], FAN_VALUES.get(state.fan, str(state.fan)), retain=True)
-        online = (time.time() - state.last_ok) < self.cfg.offline_after
+        online = (time.time() - (state.last_ok or self.started_at)) < self.cfg.offline_after
         self.mqtt.publish(topic["availability"], "online" if online else "offline", retain=True)
 
     # -- device IO ----------------------------------------------------
@@ -237,11 +238,6 @@ class Agent:
             try:
                 self.mqtt.connect()
                 self.publish_discovery()
-                for state in self.units:
-                    if not state.last_ok:
-                        self.mqtt.publish(
-                            topics(self.cfg.mqtt.base_topic, state.unit.key)["availability"],
-                            "offline", retain=True)
                 self.subscribe()
                 self.serve()
             except Exception as err:  # noqa: BLE001
